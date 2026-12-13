@@ -11,5 +11,3 @@ updates:
       all:
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "vite-plus"
