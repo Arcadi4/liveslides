@@ -36,11 +36,12 @@ const CursorArrow: FC = () => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width={50}
-      height={54}
+      width={25}
+      height={27}
       viewBox="0 0 50 54"
       fill="none"
-      style={{ scale: 0.5 }}
+      // Place the arrow tip (25.45, 5.47 in the viewBox) at the rotation origin.
+      style={{ position: "absolute", left: -12.725, top: -2.735 }}
       aria-hidden="true"
     >
       <g filter={`url(#${filterId})`}>
@@ -178,10 +179,7 @@ export function SmoothCursor({
     >
       <m.div
         style={{
-          width: 50,
-          height: 54,
-          translateX: "-50%",
-          translateY: "-50%",
+          transformOrigin: "0 0",
           rotate: rotation,
           scale,
         }}
