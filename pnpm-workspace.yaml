@@ -1,5 +1,5 @@
 overrides:
-  vite@*: 'catalog:'
+  vite@*: "catalog:"
 allowBuilds:
   esbuild: true
   workerd: true

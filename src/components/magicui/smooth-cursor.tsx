@@ -1,7 +1,7 @@
-"use client";
+"use client"
 
-import { useEffect, useRef, type FC } from "react";
-import { m, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { m, useReducedMotion, useSpring, useTransform } from "motion/react"
+import { useEffect, useRef, type FC } from "react"
 
 /**
  * MagicUI SmoothCursor adapted to collaboration: the pointer arrives from the
@@ -14,19 +14,19 @@ import { m, useReducedMotion, useSpring, useTransform } from "motion/react";
  */
 export interface SmoothCursorProps {
   /** Normalized slide coordinates in [0, 1], or null when the pointer left. */
-  x: number | null;
-  y: number | null;
-  name: string;
-  color: string;
+  x: number | null
+  y: number | null
+  name: string
+  color: string
   springConfig?: {
-    damping: number;
-    stiffness: number;
-    mass: number;
-    restDelta: number;
-  };
+    damping: number
+    stiffness: number
+    mass: number
+    restDelta: number
+  }
 }
 
-type TimerHandle = ReturnType<typeof setTimeout>;
+type TimerHandle = ReturnType<typeof setTimeout>
 
 const CursorArrow: FC<{ color: string }> = ({ color }) => (
   <svg width="24" height="28" viewBox="0 0 24 28" fill="none" aria-hidden="true">
@@ -38,7 +38,7 @@ const CursorArrow: FC<{ color: string }> = ({ color }) => (
       strokeLinejoin="round"
     />
   </svg>
-);
+)
 
 export function SmoothCursor({
   x,
@@ -52,56 +52,53 @@ export function SmoothCursor({
     restDelta: 0.001,
   },
 }: SmoothCursorProps) {
-  const lastPos = useRef<{ x: number; y: number } | null>(null);
-  const lastUpdateTime = useRef(0);
-  const settled = useRef(false);
-  const squashTimeout = useRef<TimerHandle | undefined>(undefined);
+  const lastPos = useRef<{ x: number; y: number } | null>(null)
+  const lastUpdateTime = useRef(0)
+  const settled = useRef(false)
+  const squashTimeout = useRef<TimerHandle | undefined>(undefined)
   // Presence is a property of the incoming sample, so it is read, not stored.
-  const isVisible = x !== null && y !== null;
-  const prefersReducedMotion = useReducedMotion();
+  const isVisible = x !== null && y !== null
+  const prefersReducedMotion = useReducedMotion()
 
   // Positions stay normalized and are applied as percentages of the stage, so a
   // resize of the rendered slide never leaves the cursor stranded.
-  const cursorX = useSpring(0, springConfig);
-  const cursorY = useSpring(0, springConfig);
-  const scale = useSpring(1, { ...springConfig, stiffness: 500, damping: 35 });
-  const left = useTransform(cursorX, (value) => `${value * 100}%`);
-  const top = useTransform(cursorY, (value) => `${value * 100}%`);
+  const cursorX = useSpring(0, springConfig)
+  const cursorY = useSpring(0, springConfig)
+  const scale = useSpring(1, { ...springConfig, stiffness: 500, damping: 35 })
+  const left = useTransform(cursorX, (value) => `${value * 100}%`)
+  const top = useTransform(cursorY, (value) => `${value * 100}%`)
 
   useEffect(() => {
-    return () => clearTimeout(squashTimeout.current);
-  }, []);
+    return () => clearTimeout(squashTimeout.current)
+  }, [])
 
   useEffect(() => {
-    if (x === null || y === null) return;
+    if (x === null || y === null) return
 
-    const now = Date.now();
-    const elapsed = now - lastUpdateTime.current;
+    const now = Date.now()
+    const elapsed = now - lastUpdateTime.current
 
     if (elapsed > 0 && lastPos.current) {
-      const speed = Math.hypot(
-        (x - lastPos.current.x) / elapsed,
-        (y - lastPos.current.y) / elapsed,
-      );
+      const speed = Math.hypot((x - lastPos.current.x) / elapsed, (y - lastPos.current.y) / elapsed)
       if (!prefersReducedMotion && speed > 0.00005) {
-        scale.set(0.92);
-        clearTimeout(squashTimeout.current);
-        squashTimeout.current = setTimeout(() => scale.set(1), 150);
+        scale.set(0.92)
+        clearTimeout(squashTimeout.current)
+        squashTimeout.current = setTimeout(() => scale.set(1), 150)
       }
     }
 
-    lastPos.current = { x, y };
-    lastUpdateTime.current = now;
+    lastPos.current = { x, y }
+    lastUpdateTime.current = now
 
     if (prefersReducedMotion || !settled.current) {
-      cursorX.jump(x);
-      cursorY.jump(y);
-      settled.current = true;
+      cursorX.jump(x)
+      cursorY.jump(y)
+      settled.current = true
     } else {
-      cursorX.set(x);
-      cursorY.set(y);
+      cursorX.set(x)
+      cursorY.set(y)
     }
-  }, [x, y, prefersReducedMotion, cursorX, cursorY, scale]);
+  }, [x, y, prefersReducedMotion, cursorX, cursorY, scale])
 
   return (
     <m.div
@@ -134,5 +131,5 @@ export function SmoothCursor({
         </span>
       </span>
     </m.div>
-  );
+  )
 }
