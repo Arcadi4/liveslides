@@ -101,10 +101,10 @@ export function RoomView({
   }
 
   const onStagePointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
-    // Leaving the browser or deactivating its window freezes the last sample.
+    // React substitutes window for a null native target on browser exit.
     // Only movement elsewhere inside the active page hides the stage cursor.
     if (
-      event.relatedTarget === null ||
+      event.nativeEvent.relatedTarget === null ||
       !document.hasFocus() ||
       document.visibilityState !== "visible"
     )
